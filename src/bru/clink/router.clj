@@ -28,7 +28,7 @@
 
    ;; Service Routing
    [bru.clink.api.system-admin :as system-admin]
-   ;[bru.clink.api.scoreboard   :as scoreboard]
+   [bru.clink.api.timeslips   :as timeslips]
 
    ;; Self-documenting API
    [reitit.swagger    :as api-docs]
@@ -131,7 +131,7 @@
      ["/api"
       {:middleware api-middleware}
       ["/v1"
-       ; (scoreboard/routes system-config) 
+       (timeslips/routes system-config) 
        ]]]
 
     ;; End of All routing for Gameboard service

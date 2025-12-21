@@ -1,7 +1,8 @@
 (ns bru.clink.api.timeslips
   "Time tracking API endpoints for timeslips and timers"
   (:require
-   [clojure.spec.alpha :as spec]))
+   [clojure.spec.alpha :as spec]
+   [ring.util.response :refer [response]]))
 
 (spec/def ::timeslip-id string?)
 (spec/def ::person-id string?)
@@ -36,3 +37,89 @@
   (spec/keys :req-un [::timeslip-id ::person-id ::task-id ::project-id
                       ::start-time ::billable ::created-at ::updated-at]
              :opt-un [::end-time ::description ::tags ::created-by]))
+
+;; ---
+;; Handlers
+;; ---
+
+(defn create-handler
+  "Create a new timeslip"
+  [_ctx request]
+  (let [org-id (:organization-id request)
+        body (:body-params request)
+        timeslip-id (str (java.util.UUID/randomUUID))
+        timeslip-data (assoc body :timeslip-id timeslip-id)]
+    (println "create" org-id timeslip-data)
+    (response {:success false :message "Not Yet Implemented"})))
+
+(defn get-handler
+  "Get a timeslip by ID"
+  [_ctx request]
+  (let [_org-id (:organization-id request)
+        _timeslip-id (get-in request [:path-params :id])]
+    (response {:success false :message "Not Yet Implemented"})))
+
+(defn update-handler
+  "Update an existing timeslip"
+  [_ctx request]
+  (let [_org-id (:organization-id request)
+        _timeslip-id (get-in request [:path-params :id])
+        _updates (:body-params request)]
+    (response {:success false :message "Not Yet Implemented"})))
+
+(defn delete-handler
+  "Delete a timeslip"
+  [_ctx request]
+  (let [_org-id (:organization-id request)
+        _timeslip-id (get-in request [:path-params :id])]
+    (response {:success false :message "Not Yet Implemented"})))
+
+(defn query-handler
+  "Query timeslips with filters"
+  [_ctx request]
+  (let [_org-id (:organization-id request)
+        _query-params (:query-params request)]
+    (response {:success false :message "Not Yet Implemented"})))
+
+;; ---
+;; Routes
+;; ---
+
+(defn routes
+  "Reitit route configuration for timeslip endpoints"
+  [system-config]
+  ["/timeslips"
+   {:swagger {:tags ["Timeslips"]}}
+
+   [""
+    {:post {:summary "Create a new timeslip"
+            :description "Create a new time tracking entry"
+            :parameters {:body ::create-timeslip-request}
+            :responses {201 {:body ::timeslip}}
+            :handler (partial create-handler system-config)}
+
+     :get {:summary "Query timeslips"
+           :description "Query timeslips with optional filters"
+           :parameters {:query ::query-params}
+           :responses {200 {:body (spec/coll-of ::timeslip)}}
+           :handler (partial query-handler system-config)}}]
+
+   ["/:id"
+    {:get {:summary "Get a timeslip by ID"
+           :parameters {:path {:id string?}}
+           :responses {200 {:body ::timeslip}
+                       404 {:body map?}}
+           :handler (partial get-handler system-config)}
+
+     :put {:summary "Update a timeslip"
+           :parameters {:path {:id string?}
+                        :body ::update-timeslip-request}
+           :responses {200 {:body ::timeslip}
+                       404 {:body map?}}
+           :handler (partial update-handler system-config)}
+
+     :delete {:summary "Delete a timeslip"
+              :parameters {:path {:id string?}}
+              :responses {200 {:body map?}
+                          404 {:body map?}}
+              :handler (partial delete-handler system-config)}}]])
