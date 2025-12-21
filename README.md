@@ -41,6 +41,19 @@ make
 
 > This project uses `make` tasks to run the Clojure tests, kaocha test runner and package the service into an uberjar.  The `Makefile` uses `clojure` commands and arguments that can be used directly if not using `make`.
 
+### Protocol Buffer Compilation
+
+This project uses Protocol Buffers for data serialization with FoundationDB. The protobuf definitions in `resources/proto/` must be compiled to Java classes before starting the REPL.
+
+**Compile protobuf definitions:**
+
+```shell
+make proto-compile
+```
+
+The compiled classes are generated in `build/classes/java/main/` (which is already on the classpath in `deps.edn`).
+
+
 ### Run Clojure REPL
 
 Start the REPL with the [Practicalli REPL Reloaded](https://practical.li/clojure/clojure-cli/repl-reloaded/) aliases to include the custom `user` namespace (`dev/user.clj`) which provides additional tools for development (IntegrantREPL, add-libs hotload, find-deps, Portal data inspector)
@@ -48,6 +61,8 @@ Start the REPL with the [Practicalli REPL Reloaded](https://practical.li/clojure
 ```shell
 make repl
 ```
+
+> **First time setup:** Run `make proto-compile` before starting the REPL to compile Protocol Buffer definitions. See [Protocol Buffer Compilation](#protocol-buffer-compilation) section above.
 
 Evaluate `(start)` expression at the repl prompt to start the service.  Several mulog events should be published to the terminal window.
 

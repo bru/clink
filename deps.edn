@@ -1,15 +1,15 @@
 {;; ---------------------------------------------------------
  :paths
- ["src" "resources"]
+ ["src" "build/classes/java/main" "resources"]
  ;; ---------------------------------------------------------
- 
+
  ;; ---------------------------------------------------------
  :deps
  {;; Service
   http-kit/http-kit {:mvn/version "2.8.0"}  ; latest "2.7.0-alpha1"
   metosin/reitit    {:mvn/version "0.7.0"}
   metosin/reitit-dev {:mvn/version "0.7.0"} ; human readable exceptions
-  
+
   ;; Logging
   ;; create events and send to publisher
   com.brunobonacci/mulog             {:mvn/version "0.9.0"}
@@ -17,18 +17,20 @@
   com.brunobonacci/mulog-adv-console {:mvn/version "0.9.0"}
   ;; Optional: suppress slf4j warning
   ;; org.slf4j/slf4j-nop {:mvn/version "1.7.32"}
-  
+
   ;; System
   aero/aero           {:mvn/version "1.1.6"}
   integrant/integrant {:mvn/version "0.8.0"}
   integrant/repl      {:mvn/version "0.3.3"}
-  org.clojure/clojure {:mvn/version "1.12.3"}}
- 
- ;; FoundationDB Record Layer
- org.foundationdb/fdb-record-layer-core {:mvn/version "4.8.17.0"}
- org.foundationdb/fdb-java              {:mvn/version "7.4.3"}
+  org.clojure/clojure {:mvn/version "1.12.3"}
+
+  ;; FoundationDB Record Layer
+  org.foundationdb/fdb-record-layer-core {:mvn/version "4.8.17.0"}
+  org.foundationdb/fdb-java              {:mvn/version "7.4.3"}
+  com.google.protobuf/protobuf-java      {:mvn/version "3.25.1"}}
+
  ;; ---------------------------------------------------------
- 
+
  ;; ---------------------------------------------------------
  :aliases
  {:dev
@@ -38,7 +40,8 @@
   ;; ------------
   ;; Clojure.main execution of application
   :run/service
-  {:main-opts ["-m" "bru.clink.service"]}
+  {:jvm-opts ["-Djava.library.path=resources/lib/osx/aarch64:/usr/local/lib"]
+   :main-opts ["-m" "bru.clink.service"]}
 
   ;; Clojure.exec execution of specified function
   :run/greet

@@ -1,0 +1,28 @@
+syntax = "proto2";
+
+package bru.clink.timeslip;
+
+option java_package = "bru.clink.timeslip";
+option java_outer_classname = "TimeslipProto";
+
+import "record_metadata_options.proto";
+
+message Timeslip {
+  optional string timeslip_id = 1 [(com.apple.foundationdb.record.field).primary_key = true];
+  optional string person_id = 2;
+  optional string task_id = 3;
+  optional string project_id = 4;
+  optional int64 start_time = 5;
+  optional int64 end_time = 6;
+  optional string description = 7;
+  optional bool billable = 8 [default = false];
+  repeated string tags = 9;
+  optional int64 created_at = 10;
+  optional int64 updated_at = 11;
+  optional string created_by = 12;
+}
+
+message RecordTypeUnion {
+  option (com.apple.foundationdb.record.record).usage = UNION;
+  optional Timeslip _Timeslip = 1;
+}

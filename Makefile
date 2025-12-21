@@ -30,7 +30,7 @@
 # Column the target description is printed from
 HELP-DESCRIPTION-SPACING := 24
 
-SHELL := /usr/bin/zsh
+SHELL := /bin/zsh
 
 # Tool variables
 CLOJURE_TEST_RUNNER := clojure -M:test/env:test/run
@@ -58,7 +58,7 @@ deps: deps.edn  ## Prepare dependencies for test and dist targets
 	$(info -- Download test and service libraries ---)
 	clojure -P -M:test/run && clojure -P -T:build/task
 
-dist: build-uberjar ## Build and package Clojure service
+dist: proto-compile build-uberjar ## Build and package Clojure service
 	$(info -- Build and Package Clojure service -----)
 
 clean:  ## Clean Clojure tooling temporary files
@@ -68,6 +68,10 @@ clean:  ## Clean Clojure tooling temporary files
 run:  ## Run Service using clojure.main
 	$(info -- Download test and service libraries ---)
 	clojure -M:run/service
+
+proto-compile:  ## Compile Protocol Buffer definitions to Java classes
+	$(info -- Compile Protocol Buffers -------------)
+	gradle compileJava
 
 outdated: ## Check deps.edn & GitHub actions for new versions
 	$(info -- Search for outdated libraries ---------)
