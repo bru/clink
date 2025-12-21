@@ -49,7 +49,21 @@
   :join? false}
 
  ;; --------------------------------------------------
+ ;; FoundationDB connection
+
+ :bru.clink.system/foundationdb
+ {;; Optional cluster file path - if nil, uses default fdb.cluster
+  :cluster-file #or [#env FDB_CLUSTER_FILE nil]}
+
+ ;; --------------------------------------------------
+ ;; Record Layer metadata
+
+ :bru.clink.system/record-metadata {}
+
+ ;; --------------------------------------------------
  ;; routing
 
  ;; Configure web routing application with FDB components
- :bru.clink.system/router {}}
+ :bru.clink.system/router
+ {:fdb #ig/ref :bru.clink.system/foundationdb
+  :record-metadata #ig/ref :bru.clink.system/record-metadata}}
