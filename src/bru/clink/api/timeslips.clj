@@ -2,7 +2,10 @@
   "Time tracking API endpoints for timeslips and timers"
   (:require
    [clojure.spec.alpha :as spec]
-   [ring.util.response :refer [response]]))
+   [ring.util.response :refer [response created]]
+   [bru.clink.fdb.store :as store]
+   [bru.clink.fdb.timeslip :as timeslip]
+   [bru.clink.fdb.query :as query]))
 
 (spec/def ::timeslip-id string?)
 (spec/def ::person-id string?)
@@ -33,10 +36,10 @@
 (spec/def ::query-params
   (spec/keys :opt-un [::person-id ::project-id ::task-id ::from-date ::to-date ::billable]))
 
-#_(spec/def ::timeslip
-    (spec/keys :req-un [::timeslip-id ::person-id ::task-id ::project-id
-                        ::start-time ::billable ::created-at ::updated-at]
-               :opt-un [::end-time ::description ::tags ::created-by]))
+(spec/def ::timeslip
+  (spec/keys :req-un [::timeslip-id ::person-id ::task-id ::project-id
+                      ::start-time ::billable ::created-at ::updated-at]
+             :opt-un [::end-time ::description ::tags ::created-by]))
 
 ;; ---
 ;; Handlers
@@ -44,13 +47,16 @@
 
 (defn create-handler
   "Create a new timeslip"
-  [_ctx request]
+  [{:keys [fdb record-metadata]} request]
   (let [org-id (:organization-id request)
         body (:body-params request)
         timeslip-id (str (java.util.UUID/randomUUID))
         timeslip-data (assoc body :timeslip-id timeslip-id)]
-    (println "create" org-id timeslip-data)
-    (response {:success false :message "Not Yet Implemented"})))
+    (store/with-record-store
+      fdb record-metadata org-id
+      (fn [record-store]
+        (let [created-timeslip (timeslip/create-timeslip record-store timeslip-data)]
+          (created (str "/api/v1/timeslips/" timeslip-id) created-timeslip))))))
 
 (defn get-handler
   "Get a timeslip by ID"
