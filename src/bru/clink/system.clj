@@ -23,6 +23,7 @@
   (:require
    ;; Application dependencies
    [bru.clink.router :as router]
+   [bru.clink.fdb.metadata :as fdb-metadata]
 
    ;; Component system
    [bru.clink.parse-system :as parse-system]
@@ -30,7 +31,9 @@
    ;; System dependencies
    [org.httpkit.server     :as http-server]
    [integrant.core         :as ig]
-   [com.brunobonacci.mulog :as mulog]))
+   [com.brunobonacci.mulog :as mulog])
+  (:import
+   [com.apple.foundationdb.record.provider.foundationdb FDBDatabase FDBDatabaseFactory]))
 
 ;; --------------------------------------------------
 ;; Configure and start application components
@@ -48,19 +51,26 @@
   (let [publisher (mulog/start-publisher! mulog)]
     publisher))
 
-;; Connection for Relational Database Persistence
-;; return hash-map of connection values: endpoint, access-key, secret-key
-;; TODO: add example of connection pool
-(defmethod ig/init-key ::relational-store
-  [_ {:keys [connection] :as config}]
-  (mulog/log ::persistence-component :connection connection :local-time (java.time.LocalDateTime/now))
-  config)
+;; FoundationDB connection component
+(defmethod ig/init-key ::foundationdb
+  [_ {:keys [cluster-file]}]
+  (mulog/log ::foundationdb-component :cluster-file cluster-file :local-time (java.time.LocalDateTime/now))
+  ;; Get FDBDatabase from Record Layer factory
+  ;; Note: FDBDatabaseFactory handles API version selection internally
+  (if cluster-file
+    (.getDatabase (FDBDatabaseFactory/instance) ^String cluster-file)
+    (.getDatabase (FDBDatabaseFactory/instance))))
 
-;; Connections for data services
-(defmethod ig/init-key ::data-provider
-  [_ config]
-  (mulog/log ::data-provider-component :configuration config :local-time (java.time.LocalDateTime/now))
-  config)
+(defmethod ig/halt-key! ::foundationdb
+  [_ db]
+  (mulog/log ::foundationdb-shutdown :local-time (java.time.LocalDateTime/now))
+  (.close db))
+
+;; Record Layer metadata component
+(defmethod ig/init-key ::record-metadata
+  [_ _]
+  (mulog/log ::record-metadata-component :local-time (java.time.LocalDateTime/now))
+  (fdb-metadata/build-timeslip-metadata))
 
 ;; Configure environment for router application, e.g. database connection details, etc.
 (defmethod ig/init-key ::router
