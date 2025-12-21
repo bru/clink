@@ -26,3 +26,8 @@
 (spec/def ::start-timer-request
   (spec/keys :req-un [::person-id ::task-id ::project-id]
              :opt-un [::description ::billable ::tags ::created-by]))
+
+(spec/def ::from-date int?)
+(spec/def ::to-date int?)
+(spec/def ::query-params
+  (spec/keys :opt-un [::person-id ::project-id ::task-id ::from-date ::to-date ::billable]))
