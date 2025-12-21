@@ -131,7 +131,8 @@
      ["/api"
       {:middleware api-middleware}
       ["/v1"
-       (timeslips/routes system-config) 
+       (timeslips/routes system-config)
+       (timeslips/timer-routes system-config)
        ]]]
 
     ;; End of All routing for Gameboard service

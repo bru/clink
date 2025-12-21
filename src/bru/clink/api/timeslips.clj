@@ -81,6 +81,28 @@
         _query-params (:query-params request)]
     (response {:success false :message "Not Yet Implemented"})))
 
+(defn start-timer-handler
+  "Start a new timer"
+  [_ctx request]
+  (let [org-id (:organization-id request)
+        body (:body-params request)
+        timeslip-id (str (java.util.UUID/randomUUID))
+        timer-data (assoc body :timeslip-id timeslip-id)]
+    (response {:success false :message "Not Yet Implemented"})))
+
+(defn stop-timer-handler
+  "Stop an active timer"
+  [_ctx request]
+  (let [org-id (:organization-id request)
+        timeslip-id (get-in request [:path-params :id])]
+    (response {:success false :message "Not Yet Implemented"})))
+
+(defn active-timers-handler
+  "Get all active timers"
+  [_ctx request]
+  (let [org-id (:organization-id request)]
+    (response {:success false :message "Not Yet Implemented"})))
+
 ;; ---
 ;; Routes
 ;; ---
@@ -123,3 +145,30 @@
               ;:responses {200 {:body map?}
               ;            404 {:body map?}}
               :handler (partial delete-handler system-config)}}]])
+
+(defn timer-routes
+  "Reitit route configuration for timer endpoints"
+  [system-config]
+  ["/timers"
+   {:swagger {:tags ["Timers"]}}
+
+   ["/start"
+    {:post {:summary "Start a new timer"
+            :description "Start tracking time without specifying an end time"
+            :parameters {:body ::start-timer-request}
+            ; :responses {201 {:body ::timeslip}}
+            :handler (partial start-timer-handler system-config)}}]
+
+   ["/:id/stop"
+    {:post {:summary "Stop an active timer"
+            :description "Stop a running timer by setting its end time to now"
+            :parameters {:path {:id string?}}
+            ; :responses {200 {:body ::timeslip}
+            ;             404 {:body map?}}
+            :handler (partial stop-timer-handler system-config)}}]
+
+   ["/active"
+    {:get {:summary "Get all active timers"
+           :description "Retrieve all timers that are currently running (no end time)"
+           ; :responses {200 {:body (spec/coll-of ::timeslip)}}
+           :handler (partial active-timers-handler system-config)}}]])
