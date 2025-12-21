@@ -24,10 +24,11 @@
 
    ;; Service middleware
    [bru.clink.middleware :as middleware-service]
+   [bru.clink.middleware.organization :as org-middleware]
 
    ;; Service Routing
    [bru.clink.api.system-admin :as system-admin]
-   [bru.clink.api.scoreboard   :as scoreboard]
+   ;[bru.clink.api.scoreboard   :as scoreboard]
 
    ;; Self-documenting API
    [reitit.swagger    :as api-docs]
@@ -46,9 +47,7 @@
 ;; Open API documentation endpoint
 
 (def open-api-docs
-  "Open API docs general information about the service,
-  https://practical.li/clojure-web-services/project/gameboard/
-  keys composed of multiple names should use camelCase"
+  "Open API docs general information about the service"
   ["/swagger.json"
    {:get {:no-doc  true
           :swagger {:info {:title "bru clink Service API"
@@ -59,7 +58,15 @@
                                      :url "https://net.clojars.bru/wiki/engineering-team"}
                            :license {:name "© Bru, 2025"
                                      :url "http://creativecommons.org/licenses/by-sa/4.0/"}
-                           :x-logo {:url "./favicon.png"}}}
+                           :x-logo {:url "./favicon.png"}}
+                    ;; Define security scheme for organization header
+                    :securityDefinitions {:organization-id
+                                         {:type "apiKey"
+                                          :name "X-Organization-ID"
+                                          :in "header"
+                                          :description "Organization identifier for multi-tenant access"}}
+                    ;; Apply security globally to all endpoints
+                    :security [{:organization-id []}]}
           :handler (api-docs/create-swagger-handler)}}])
 ;; --------------------------------------------------
 
@@ -89,6 +96,10 @@
    ;; pretty-print reitit exceptions for human consumptions
    :exception pretty/exception})
 
+(def api-middleware
+  "Middleware specific to API routes (requires organization context)"
+  [org-middleware/wrap-organization-context])
+
 ;; --------------------------------------------------
 ;; Routing
 
@@ -104,7 +115,7 @@
   (ring/ring-handler
    (ring/router
     [;; --------------------------------------------------
-     ;; All routing for Gameboard service
+     ;; All routing for Clink Timeslips service
 
      ;; OpenAPI Documentation routes
      open-api-docs
@@ -116,9 +127,12 @@
 
      ;; --------------------------------------------------
      ;; bru clink  API routes
+     ;; Requires organization context via X-Organization-ID header
      ["/api"
+      {:middleware api-middleware}
       ["/v1"
-       (scoreboard/routes system-config)]]]
+       ; (scoreboard/routes system-config) 
+       ]]]
 
     ;; End of All routing for Gameboard service
     ;; --------------------------------------------------
