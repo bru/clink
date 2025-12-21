@@ -15,3 +15,14 @@
 (spec/def ::created-at int?)
 (spec/def ::updated-at int?)
 (spec/def ::created-by (spec/nilable string?))
+
+(spec/def ::create-timeslip-request
+  (spec/keys :req-un [::person-id ::task-id ::project-id ::start-time]
+             :opt-un [::end-time ::description ::billable ::tags ::created-by]))
+
+(spec/def ::update-timeslip-request
+  (spec/keys :opt-un [::task-id ::project-id ::end-time ::description ::billable ::tags]))
+
+(spec/def ::start-timer-request
+  (spec/keys :req-un [::person-id ::task-id ::project-id]
+             :opt-un [::description ::billable ::tags ::created-by]))
