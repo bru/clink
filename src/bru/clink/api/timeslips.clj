@@ -31,3 +31,8 @@
 (spec/def ::to-date int?)
 (spec/def ::query-params
   (spec/keys :opt-un [::person-id ::project-id ::task-id ::from-date ::to-date ::billable]))
+
+(spec/def ::timeslip
+  (spec/keys :req-un [::timeslip-id ::person-id ::task-id ::project-id
+                      ::start-time ::billable ::created-at ::updated-at]
+             :opt-un [::end-time ::description ::tags ::created-by]))
