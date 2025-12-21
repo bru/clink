@@ -33,10 +33,10 @@
 (spec/def ::query-params
   (spec/keys :opt-un [::person-id ::project-id ::task-id ::from-date ::to-date ::billable]))
 
-(spec/def ::timeslip
-  (spec/keys :req-un [::timeslip-id ::person-id ::task-id ::project-id
-                      ::start-time ::billable ::created-at ::updated-at]
-             :opt-un [::end-time ::description ::tags ::created-by]))
+#_(spec/def ::timeslip
+    (spec/keys :req-un [::timeslip-id ::person-id ::task-id ::project-id
+                        ::start-time ::billable ::created-at ::updated-at]
+               :opt-un [::end-time ::description ::tags ::created-by]))
 
 ;; ---
 ;; Handlers
@@ -95,31 +95,31 @@
     {:post {:summary "Create a new timeslip"
             :description "Create a new time tracking entry"
             :parameters {:body ::create-timeslip-request}
-            :responses {201 {:body ::timeslip}}
+            ;:responses {201 {:body ::timeslip}}
             :handler (partial create-handler system-config)}
 
      :get {:summary "Query timeslips"
            :description "Query timeslips with optional filters"
            :parameters {:query ::query-params}
-           :responses {200 {:body (spec/coll-of ::timeslip)}}
+           ;:responses {200 {:body (spec/coll-of ::timeslip)}}
            :handler (partial query-handler system-config)}}]
 
    ["/:id"
     {:get {:summary "Get a timeslip by ID"
            :parameters {:path {:id string?}}
-           :responses {200 {:body ::timeslip}
-                       404 {:body map?}}
+           ;:responses {200 {:body ::timeslip}
+           ;            404 {:body map?}}
            :handler (partial get-handler system-config)}
 
      :put {:summary "Update a timeslip"
            :parameters {:path {:id string?}
                         :body ::update-timeslip-request}
-           :responses {200 {:body ::timeslip}
-                       404 {:body map?}}
+           ;:responses {200 {:body ::timeslip}
+           ;            404 {:body map?}}
            :handler (partial update-handler system-config)}
 
      :delete {:summary "Delete a timeslip"
               :parameters {:path {:id string?}}
-              :responses {200 {:body map?}
-                          404 {:body map?}}
+              ;:responses {200 {:body map?}
+              ;            404 {:body map?}}
               :handler (partial delete-handler system-config)}}]])
