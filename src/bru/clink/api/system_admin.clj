@@ -6,7 +6,7 @@
 
 
 (ns bru.clink.api.system-admin
-  "Gameboard API system administration handlers"
+  "Clink Timeslips API system administration handlers"
   (:require [ring.util.response :refer [response]]))
 
 

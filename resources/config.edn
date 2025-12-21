@@ -49,37 +49,7 @@
   :join? false}
 
  ;; --------------------------------------------------
- ;; persistence - connection to relational storage
-
- ;; TODO: add database connection pool ?
-
- :bru.clink.system/relational-store
- {:host #or [#env DATABASE_HOST "localhost"]
-  :port #or [#env DATABASE_PORT 3306]
-  :username #or [#env DATABASE_USERNAME "gameboard"]
-  :password #or [#env DATABASE_PASSWORD "trustnoone"]}
-
- ;; --------------------------------------------------
- ;; Data provider services
- ;; - connection to services that provide eSports data
-
- :bru.clink.system/data-provider
- {;; external data providers
-  :game-service-base-url  #or [#env GAME_SERVICE_BASE_URL "http://localhost"]
-  :llamasoft-api-uri  #or [#env LAMASOFT_API_URI "http://localhost"]
-  :polybus-report-uri "/report/polybus"
-  :moose-life-report-uri "/api/v1/report/moose-life"
-  :minotaur-arcade-report-uri "/api/v2/minotar-arcade"
-  :gridrunner-revolution-report-uri "/api/v1.1/gridrunner"
-  :space-giraffe-report-uri "/api/v1/games/space-giraffe"}
-
- ;; --------------------------------------------------
  ;; routing
 
- ;; Configure web routing application with application environment
- ;; define top-level keys to access via the environment hash-map
- ;; - :persistence - database connection information
- ;; - :services - url, endpoint, tokens for services used by the Fraud API (e.g. risky)
- :bru.clink.system/router
- {:persistence #ig/ref :bru.clink.system/relational-store
-  :data-provider #ig/ref :bru.clink.system/data-provider}}
+ ;; Configure web routing application with FDB components
+ :bru.clink.system/router {}}
