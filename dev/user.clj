@@ -20,8 +20,8 @@
     [config restart restart-all start stop system]]  ; System component commands
 
    ;; REPL Workflow
-   ;[portal]                                ; launch portal instance
-   ;[portal.api :as inspect]                ; inspect tools
+   [portal]                                ; launch portal instance
+   [portal.api :as inspect]                ; inspect tools
    [clojure.tools.namespace.repl
     :refer [set-refresh-dirs]]
 
@@ -54,12 +54,12 @@
   (println "(sync-deps)                    ; load dependencies from deps.edn")
   (println "- deps-* lsp snippets for adding library")
   (println)
-  ;; (println "Portal Inspector:")
-  ;; (println "- portal started by default, listening to all evaluations")
-  ;; (println "(inspect/clear)                ; clear all values in portal")
-  ;; (println "(remove-tap #'inspect/submit)  ; stop sending to portal")
-  ;; (println "(inspect/close)                ; close portal")
-  ;; (println)
+  (println "Portal Inspector:")
+  (println "- portal started by default, listening to all evaluations")
+  (println "(inspect/clear)                ; clear all values in portal")
+  (println "(remove-tap #'inspect/submit)  ; stop sending to portal")
+  (println "(inspect/close)                ; close portal")
+  (println)
   (println "Mulog Publisher:")
   (println "- mulog publisher started by default")
   (println "(mulog-events/stop)            ; stop publishing log events")
