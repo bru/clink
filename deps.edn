@@ -38,6 +38,19 @@
               "-Dfdb.library.path=resources/lib/osx/aarch64"]}
 
   ;; ------------
+  ;; Development environment with REPL tooling
+  :dev/env
+  {:extra-paths ["dev"]
+   :extra-deps {djblue/portal {:mvn/version "0.58.2"}
+                org.clojure/tools.namespace {:mvn/version "1.5.0"}}
+   :jvm-opts ["-Djava.library.path=resources/lib/osx/aarch64:/usr/local/lib"
+              "-Dfdb.library.path=resources/lib/osx/aarch64"]}
+
+  ;; Rebel Readline REPL
+  :repl/rebel
+  {:extra-deps {com.bhauman/rebel-readline {:mvn/version "0.1.4"}}
+   :main-opts ["-m" "rebel-readline.main"]}
+  ;; ------------
   ;; Clojure.main execution of application
   :run/service
   {:jvm-opts ["-Djava.library.path=resources/lib/osx/aarch64:/usr/local/lib"]
