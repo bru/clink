@@ -122,6 +122,14 @@
 
   (inspect/docs) ; View docs locally via Portal
 
+  (transduce (map #(* 2 %)) + 0 (range 10))
+
+  (let [xform
+        (comp
+         (filter even?)
+         (map #(* 2 %)))]
+    (transduce xform + 0 (range 10)))
+
   #_()) ; End of rich comment
 
 ;; ---------------------------------------------------------

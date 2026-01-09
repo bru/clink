@@ -1,151 +1,161 @@
-# bru/clink
+# Clink
 
-```none
-██████╗ ██████╗  █████╗  ██████╗████████╗██╗ ██████╗ █████╗ ██╗     ██╗     ██╗
-██╔══██╗██╔══██╗██╔══██╗██╔════╝╚══██╔══╝██║██╔════╝██╔══██╗██║     ██║     ██║
-██████╔╝██████╔╝███████║██║        ██║   ██║██║     ███████║██║     ██║     ██║
-██╔═══╝ ██╔══██╗██╔══██║██║        ██║   ██║██║     ██╔══██║██║     ██║     ██║
-██║     ██║  ██║██║  ██║╚██████╗   ██║   ██║╚██████╗██║  ██║███████╗███████╗██║
-╚═╝     ╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝   ╚═╝   ╚═╝ ╚═════╝╚═╝  ╚═╝╚══════╝╚══════╝╚═╝
-```
+A minimal FoundationDB playground implemented as a time tracking REST API.
 
-## Project Status
+This project serves as a hands-on environment for exploring FoundationDB features through a realistic application. It implements timeslip tracking (work time entries) with multi-tenant isolation, composite indexes, and query filtering.
 
-TODO: add status badges for <https://github.com/Bru/{{scm/repo>}} workflows and issues
+## Prerequisites
 
-TODO: Provide a meaningful description of the project
+- [FoundationDB](https://www.foundationdb.org/download/) - Install the server and client libraries
+- [Clojure CLI](https://clojure.org/guides/install_clojure) - Version 1.11 or later
+- [Gradle](https://gradle.org/install/) - For Protocol Buffer compilation
+- Optional: Docker for containerized deployment
 
-Project created with [deps-new](https://github.com/seancorfield/deps-new) and the [practicalli/service template](https://github.com/practicalli/project-templates)
+## Quick Start
 
-## Run the service
+### 1. Compile Protocol Buffers
 
-Run the service (clojure.main)
-
-```shell
-clojure -M:run/service
-```
-
-Run the greet function (clojure.exec), optionally passing a `:name` key and value as arguments
-
-```shell
-clojure -X:run/greet :name '"team name"'
-```
-
-## Development
-
-List all the available project tasks using the `make` help
-
-```shell
-make
-```
-
-> This project uses `make` tasks to run the Clojure tests, kaocha test runner and package the service into an uberjar.  The `Makefile` uses `clojure` commands and arguments that can be used directly if not using `make`.
-
-### Protocol Buffer Compilation
-
-This project uses Protocol Buffers for data serialization with FoundationDB. The protobuf definitions in `resources/proto/` must be compiled to Java classes before starting the REPL.
-
-**Compile protobuf definitions:**
+Before starting the service or REPL, compile the protobuf definitions:
 
 ```shell
 make proto-compile
 ```
 
-The compiled classes are generated in `build/classes/java/main/` (which is already on the classpath in `deps.edn`).
+This generates Java classes from [resources/proto/timeslip.proto](resources/proto/timeslip.proto) into `build/classes/java/main/`.
 
+### 2. Start the Service
 
-### Run Clojure REPL
+```shell
+make run
+# or
+clojure -M:run/service
+```
 
-Start the REPL with the [Practicalli REPL Reloaded](https://practical.li/clojure/clojure-cli/repl-reloaded/) aliases to include the custom `user` namespace (`dev/user.clj`) which provides additional tools for development (IntegrantREPL, add-libs hotload, find-deps, Portal data inspector)
+The service starts on port 8080. Verify it's running:
+
+```shell
+curl http://localhost:8080/system-admin/status
+```
+
+### 3. Explore the API
+
+Open the Swagger UI in your browser:
+
+```
+http://localhost:8080
+```
+
+## Development
+
+### REPL Workflow
+
+Start a REPL with development tools (Portal data inspector, Integrant REPL, hot-reload):
 
 ```shell
 make repl
 ```
 
-> **First time setup:** Run `make proto-compile` before starting the REPL to compile Protocol Buffer definitions. See [Protocol Buffer Compilation](#protocol-buffer-compilation) section above.
+Once in the REPL:
 
-Evaluate `(start)` expression at the repl prompt to start the service.  Several mulog events should be published to the terminal window.
+```clojure
+;; Start the system
+(start)
 
-Connect a clojure aware editor and start developing the code, evaluating changes as they are made.
+;; Restart (reload changed namespaces and restart)
+(restart)
 
-`(refresh)` will reload any changed namespaces
+;; Stop the system
+(stop)
 
-The local nREPL server port will be printed, along with a help menu showing the REPL Reloaded tools available.
-
-> `:dev/reloaded` alias should be included in the editor command (jack-in) to start a REPL
-
-
-### Live Lint checks
-
-Using an editor with Clojure LSP (or clj-kondo) integration provides diagnostic feedback on syntax and idomatic code use, as that code is typed into the editor and throughout an entire project.
-
-`.lsp/config.edn` provides exclusions where diagnostic warnings add no value, e.g. ignore unused public function warnings where those functions are part of the external interface of the project.
-
-
-### Unit tests
-
-Run unit tests of the service using the kaocha test runner
-
-```shell
-make test
+;; View system configuration
+(system)
 ```
 
-> If additional libraries are required to support tests, add them to the `:test/env` alias definition in `deps.edn`
+### Common Tasks
 
-`make test-watch` will run tests on file save, although changes to `template.edn` may require cancelling the test watch (Control-c) and restarting.  test-watch requires Practicalli Clojure CLI Config `:test/watch` alias.
-
-## Format Code
-
-Check the code format before pushing commits to a shared repository, using cljstyle to check the Clojure format, MegaLinter to check format of all other files and kaocha test runner to test the Clojure code.
-
-Before running the `pre-commit-check`
-
-- [install cljstyle](https://github.com/greglook/cljstyle/releases){target=_blank}
-- MegaLinter runs in a Docker container, so ensure Docker is running
+List all available tasks:
 
 ```shell
-make pre-commit-check
+make
 ```
 
-Run cljstyle only
+Key development commands:
 
-- `make format-check` runs cljstyle and and prints a report if there are errors
-- `make format-fix` updates all files if there are errors (check the changes made via `git diff`)
+```shell
+make test              # Run tests with kaocha
+make test-watch        # Run tests on file save
+make format-check      # Check code formatting with cljstyle
+make format-fix        # Fix code formatting
+```
 
-Run MegaLinter only
+## API Overview
 
-- `make lint` runs all configured linters in `.github/config/megalinter.yaml`
-- `make lint-fix` as above and applies fixes
+Clink provides a REST API for timeslip CRUD operations and timer functionality. All endpoints require an `X-Organization-ID` header for multi-tenant isolation.
 
-Run Kaocha test runner only
+**Main Features:**
+- Create, read, update, delete timeslips
+- Start/stop timers for live time tracking
+- Query timeslips with filters (person, project, task, date range, billable status)
+- OpenAPI/Swagger documentation
 
-- `make test` runs all unit tests in the project, stopping at first failing test
-- `make test-watch` detect file changes and run all unit tests in the project, stopping at first failing test
+**Example Request:**
 
+```shell
+curl -X POST http://localhost:8080/api/v1/timeslips \
+  -H "Content-Type: application/json" \
+  -H "X-Organization-ID: my-org" \
+  -d '{
+    "person-id": "person-123",
+    "project-id": "project-456",
+    "task-id": "task-789",
+    "start-time": 1704067200000,
+    "end-time": 1704070800000,
+    "billable": true
+  }'
+```
+
+For full API documentation, see the Swagger UI at `http://localhost:8080`.
+
+## Project Structure
+
+```
+├── src/bru/clink/          # Source code
+│   ├── service.clj         # Entry point
+│   ├── system.clj          # Integrant component lifecycle
+│   ├── router.clj          # HTTP routing (Reitit)
+│   ├── api/                # HTTP handlers
+│   └── fdb/                # FoundationDB integration
+├── resources/
+│   ├── config.edn          # System configuration
+│   └── proto/              # Protocol Buffer schemas
+├── test/                   # Test files
+└── dev/user.clj            # REPL development tools
+```
+
+## FoundationDB Features Explored
+
+- **Multi-tenancy**: Organization-based subspace isolation
+- **Record Layer**: Type-safe record storage with protobuf schemas
+- **Indexes**: Composite indexes on `(person_id, start_time)` and `(project_id, start_time)`
+- **Queries**: Dynamic query builder with filtering and range scans
+- **Transactions**: ACID transactions with retry logic
 
 ## Deployment
 
-Build an uberjar to deploy the service as a jar file
+Build an uberjar:
 
 ```shell
 make build-uberjar
 ```
 
-- `make build-config` displays the tools.build configuration
-- `make build-clean` deletes the build assets (`target` directory)
+Or build and run with Docker:
 
 ```shell
 make docker-build
 ```
 
-- `make docker-down` shuts down all services started with `docker-build`
-- `make docker-build-clean`
-
-Or build and run the service via the multi-stage `Dockerfile` configuration as part of a CI workflow.
-
-
 ## License
 
 Copyright © 2025 Bru
 
-[Creative Commons Attribution Share-Alike 4.0 International](http://creativecommons.org/licenses/by-sa/4.0/")
+[Creative Commons Attribution Share-Alike 4.0 International](http://creativecommons.org/licenses/by-sa/4.0/)

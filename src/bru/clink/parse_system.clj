@@ -14,11 +14,10 @@
   (:require
    [aero.core       :as aero]
    [clojure.java.io :as io]
-   [integrant.core  :as ig]
+   [integrant.core  :as ig]))
 
    ;; Debug aero parsing - comment by default
    ;; [com.brunobonacci.mulog :as mulog]
-   ))
 
 ;; --------------------------------------------------
 ;; Parse system configuration
