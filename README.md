@@ -1,13 +1,13 @@
 # Clink
 
-A minimal FoundationDB playground implemented as a time tracking REST API.
+A minimal time tracking REST API.
 
-This project serves as a hands-on environment for exploring FoundationDB features through a realistic application. It implements timeslip tracking (work time entries) with multi-tenant isolation, composite indexes, and query filtering.
+This project serves as a hands-on environment for exploring FoundationDB features through a realistic application written in Clojure. It aims to implement timeslip tracking (work time entries) with multi-tenant isolation, composite indexes, and query filtering.
 
 ## Prerequisites
 
 - [FoundationDB](https://www.foundationdb.org/download/) - Install the server and client libraries
-- [Clojure CLI](https://clojure.org/guides/install_clojure) - Version 1.11 or later
+- [Clojure CLI](https://clojure.org/guides/install_clojure)
 - [Gradle](https://gradle.org/install/) - For Protocol Buffer compilation
 - Optional: Docker for containerized deployment
 
