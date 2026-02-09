@@ -1,0 +1,43 @@
+plugins {
+    id 'java'
+    id 'com.google.protobuf' version '0.9.4'
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        url "https://oss.sonatype.org/content/repositories/snapshots"
+    }
+}
+
+sourceSets {
+    main {
+        proto {
+            srcDir 'resources/proto'
+        }
+        java {
+            srcDirs += file("${buildDir}/generated/source/proto/main/java")
+        }
+    }
+}
+
+dependencies {
+    implementation 'org.foundationdb:fdb-record-layer-core:4.8.17.0'
+    implementation 'com.google.protobuf:protobuf-java:3.25.1'
+}
+
+protobuf {
+    protoc {
+        artifact = 'com.google.protobuf:protoc:3.25.1'
+    }
+    generateProtoTasks {
+        all().each { task ->
+            task.builtins {
+                java {
+                    outputSubDir = 'java'
+                }
+            }
+        }
+    }
+}
+
